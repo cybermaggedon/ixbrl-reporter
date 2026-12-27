@@ -422,7 +422,10 @@ class RoundOperation(Computable):
         if self.direc == ROUND_NEAREST:
             val = round(val)    # Round to nearest int
         elif self.direc == ROUND_DOWN:
-            val = int(val)      # Round down
+            # Noise from summing or cancelling floats can leave a whole
+            # amount just below an integer. Keep six decimal places before
+            # truncation so real fractions (including 130% rates) survive.
+            val = int(round(val, 6))
         else:
             val = int(val + 1)  # Round up
 
