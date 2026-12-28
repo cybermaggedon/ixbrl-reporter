@@ -141,7 +141,7 @@ class BasicElement:
             self.xhtml_maker.head(),
             self.xhtml_maker.body(
                 self.xhtml_maker.div(
-                    {"class": "hidden"},
+                    {"class": "hidden", "style": "display:none"},
                     self.ix_maker.header(
                         self.ix_maker.hidden(),
                         self.ix_maker.references(),
