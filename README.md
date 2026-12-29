@@ -126,8 +126,26 @@ modules:
 It is possible to convert a GnuCash file to Sqlite format by using
 GnuCash, select Save As... and selecting Sqlite.
 
+In an active Python virtual environment, run:
+
 ```
 pip3 install git+https://github.com/cybermaggedon/ixbrl-reporter
+```
+
+On macOS, you can also use [`pipx`](https://pipx.pypa.io/stable/how-to/install-pipx.html)
+to install `ixbrl-reporter` in its own environment.  This works even if
+`pip3` reports an externally managed environment.  To set up `pipx` with
+Homebrew, run:
+
+```
+brew install pipx
+pipx ensurepath
+```
+
+Open a new terminal so that the updated `PATH` takes effect, then run:
+
+```
+pipx install git+https://github.com/cybermaggedon/ixbrl-reporter
 ```
 
 ## Usage
