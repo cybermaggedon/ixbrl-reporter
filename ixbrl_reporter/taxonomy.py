@@ -161,13 +161,23 @@ class Taxonomy:
             self.contexts_used.add(fact.context)
 
     def create_money_fact(self, val):
+        tag_id = val.id
+        name = self.get_tag_name(tag_id)
+        if not name and "tags-by-sign" in self.cfg:
+            rules = self.cfg["tags-by-sign"]
+            if tag_id in rules:
+                # Select per cell, treating amounts displayed as zero as non-negative.
+                side = "negative" if round(val.value, self.decimals) < 0 else "non-negative"
+                tag_id = rules[tag_id][side]
+                name = self.cfg.get("tags." + tag_id)
+
         fact = MoneyFact(self.get_context_id(val.context),
-                         self.get_tag_name(val.id), val.value,
+                         name, val.value,
                          self.currency,
                          self.scale,
                          self.decimals,
-                         self.get_sign_reversed(val.id))
-        fact.dimensions = self.get_tag_dimensions(val.id)
+                         self.get_sign_reversed(tag_id))
+        fact.dimensions = self.get_tag_dimensions(tag_id)
         self.observe_fact(fact)
         return fact
 
