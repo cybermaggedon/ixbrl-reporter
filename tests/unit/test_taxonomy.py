@@ -12,7 +12,8 @@ from ixbrl_reporter.datum import StringDatum, DateDatum, MoneyDatum, BoolDatum, 
 from ixbrl_reporter.fact import StringFact, DateFact, MoneyFact, BoolFact, CountFact, NumberFact
 from ixbrl_reporter.period import Period
 from ixbrl_reporter.context import Context
-from ixbrl_reporter.config import NoneValue
+from ixbrl_reporter.config import Config, NoneValue
+from ixbrl_reporter.data_source import DataSource
 
 
 class TestNamedDimension:
@@ -286,6 +287,31 @@ class TestTaxonomyBasic:
             mock_observe.assert_called_once_with(mock_fact)
             assert result == mock_fact
     
+    def test_money_tags_by_sign(self):
+        source = DataSource(Config.makevalue({
+            "metadata": {
+                "business": {"entity-scheme": "urn:example", "company-number": "1"},
+                "accounting": {"decimals": 2},
+            },
+            "report": {"computations": []},
+        }), None)
+        taxonomy = Taxonomy(Config.makevalue({
+            "contexts": [], "metadata": [],
+            "tags": {"gain": "ex:Gain", "loss": "ex:Loss", "balance": "ex:Balance"},
+            "tags-by-sign": {"result": {"non-negative": "gain", "negative": "loss"}},
+            "sign-reversed": {"loss": True},
+        }), source)
+        context = source.get_business_context()
+        for key, amount, name, reverse in [
+            ("result", 12.34, "ex:Gain", False),
+            ("result", -5.67, "ex:Loss", True),
+            ("result", 0, "ex:Gain", False),
+            ("result", -1e-12, "ex:Gain", False),
+            ("balance", -5.67, "ex:Balance", False),
+        ]:
+            fact = taxonomy.create_fact(MoneyDatum(key, amount, context))
+            assert (fact.name, fact.value, fact.reverse) == (name, amount, reverse)
+
     def test_get_metadata_by_id_existing(self):
         """Test getting existing metadata by ID"""
         mock_cfg = Mock()

@@ -180,3 +180,22 @@ Maps fact identifiers to their iXBRL tag names in this taxonomy.
       company-number: uk-bus:UKCompaniesHouseRegisteredNumber
 ```
 
+## `tags-by-sign`
+
+A monetary row can use different concepts in different periods. For a row
+without a direct `tags` entry, select a tag identifier by the signed amount
+rounded to the report's decimal precision. Zero uses `non-negative`.
+The selected identifier supplies the tag, dimensions and `sign-reversed`
+setting. The original amount and context are unchanged.
+
+```yaml
+    tags-by-sign:
+      result:
+        non-negative: gain
+        negative: loss
+    tags:
+      gain: example:Gain
+      loss: example:Loss
+    sign-reversed:
+      loss: true
+```
