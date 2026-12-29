@@ -1709,6 +1709,35 @@ class TestRoundOperation:
         assert result == 123
         mock_result.set.assert_called_once()
     
+    @pytest.mark.parametrize("amount, expected", [
+        (1000 + 24.07 - 24.07, 1000),
+        (1000 + 24.07 - 990 - 24.07, 10),
+        (100 + 412.03 - 412.03, 100),
+        (1500 + 569.57 - 569.57, 1500),
+        (16777216 + 0.06 - 0.06, 16777216),
+        (999999999.9999999, 1000000000),
+        (1000 - 100.87 - 100.87 * 1.3, 767),
+        (999999999.99, 999999999),
+        (-1000 - 24.07 + 24.07, -1000),
+        (-123.99, -123),
+    ])
+    def test_round_down_near_whole_amounts(self, amount, expected):
+        self.mock_input.compute.return_value = amount
+        operation = RoundOperation(self.mock_metadata, ROUND_DOWN, self.mock_input)
+        result = operation.compute(None, date(2023, 1, 1), date(2023, 12, 31), ResultSet())
+        assert result == expected
+
+    def test_round_down_accumulated_receipts(self):
+        # Repeat float addition as in a group, independently of Python's
+        # version-specific optimisations for sum().
+        amount = 0.0
+        for _ in range(200_000):
+            amount += 0.10
+        self.mock_input.compute.return_value = amount
+        operation = RoundOperation(self.mock_metadata, ROUND_DOWN, self.mock_input)
+        result = operation.compute(None, date(2023, 1, 1), date(2023, 12, 31), ResultSet())
+        assert result == 20_000
+
     def test_round_operation_compute_round_nearest(self):
         """RoundOperation.compute should round to nearest correctly"""
         self.mock_input.compute.return_value = 123.45

@@ -1017,13 +1017,12 @@ class TestBasicElementIntegration:
         output = StringIO()
         
         with patch.object(self.element, 'to_ixbrl_elt', return_value=[], create=True):
-            with patch('ixbrl_reporter.basic_element.etree.tostring') as mock_tostring:
-                mock_tostring.return_value = b'<?xml version="1.0"?><html>complete</html>'
-                
-                self.element.to_ixbrl(self.mock_taxonomy, output)
-        
-        # Verify output was generated
-        assert output.getvalue() == '<?xml version="1.0"?><html>complete</html>'
+            self.element.to_ixbrl(self.mock_taxonomy, output)
+
+        # Inline XBRL 1.1 §8.1.2: hide the header independently of the stylesheet.
+        html = etree.fromstring(output.getvalue().encode("utf-8"))
+        header = html.find(".//ix:header", html.nsmap)
+        assert header.getparent().get("style") == "display:none"
         
         # Verify key methods were involved
         self.mock_data.get_config.assert_any_call("metadata.accounting.currency")

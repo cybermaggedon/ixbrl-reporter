@@ -29,9 +29,10 @@ def main():
 
         kind = cfg.get("accounts.kind")
         file = cfg.get("accounts.file")
+        currency = cfg.get("metadata.accounting.currency")
 
         cls = accounts.get_class(kind)
-        session = cls(file)
+        session = cls(file, currency)
 
         d = DataSource(cfg, session)
 
@@ -41,6 +42,14 @@ def main():
             tx_cfg = cfg.get("report.taxonomy")
             tx = Taxonomy(tx_cfg, d)
             elt.to_ixbrl(tx, sys.stdout)
+        elif sys.argv[3] == "view":
+            from io import StringIO
+            from ixbrl_reporter.view import serve
+            tx_cfg = cfg.get("report.taxonomy")
+            tx = Taxonomy(tx_cfg, d)
+            buf = StringIO()
+            elt.to_ixbrl(tx, buf)
+            serve(buf.getvalue())
         elif sys.argv[3] == "html":
             tx_cfg = cfg.get("report.taxonomy")
             tx = Taxonomy(tx_cfg, d)
