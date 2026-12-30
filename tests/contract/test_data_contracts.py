@@ -10,6 +10,7 @@ import yaml
 import sqlite3
 import tempfile
 import os
+from datetime import date
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -281,22 +282,14 @@ class TestPiecashDataContract:
         except ImportError as e:
             pytest.skip(f"Piecash integration not available: {e}")
     
-    def test_piecash_file_handling(self):
-        """Test piecash file handling contracts"""
-        with patch('ixbrl_reporter.accounts_piecash.piecash') as mock_piecash:
-            mock_book = Mock()
-            mock_account = Mock()
-            mock_account.fullname = "Assets:Bank"
-            mock_account.get_balance.return_value = 1000
-            
-            mock_book.accounts = [mock_account]
-            mock_piecash.open_book.return_value = mock_book
-            
-            try:
-                accounts_impl = accounts_module.get_class("piecash")("dummy.gnucash", "GBP")
-                assert accounts_impl is not None
-            except ImportError:
-                pytest.skip("Piecash integration not available")
+    def test_piecash_file_handling(self, fixtures_path):
+        """Read a real year-end posting from a book without closing entries."""
+        path = fixtures_path / "accounts" / "sample2.gnucash"
+        reader = accounts_module.get_class("piecash")(str(path), "GBP")
+        with reader.book:
+            account = reader.get_account(None, "Expenses:Depreciation")
+            splits = reader.get_splits(account, date(2020, 1, 1), date(2020, 12, 31))
+        assert [(s["date"], s["amount"]) for s in splits] == [(date(2020, 12, 31), 291.48)]
 
 
 @pytest.mark.contract
