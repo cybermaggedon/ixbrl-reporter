@@ -132,6 +132,16 @@ identify the computation in configuration files.  There is also a
 
 If a `line` computation has an empty account list, the value is zero.
 
+For GnuCash books, `accounts` paths must exist. A line may also specify
+`optional-accounts`, for example `[ "Equity:Retained Earnings" ]` alongside
+`accounts: [ "Income", "Expenses" ]` for cumulative profit. This allows
+the same report to be used before and after the first year-end close.
+
+The `gnucash` and `piecash` readers exclude all splits of transactions
+marked by GnuCash's Close Book tool. This preserves the original income
+and expenses without counting the matching equity transfer again.
+Unmarked journals count normally, regardless of their description.
+
 ### `group` type
 
 The `group` computation takes a set of other computations (of any type)

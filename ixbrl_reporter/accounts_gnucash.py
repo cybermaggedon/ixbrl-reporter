@@ -80,7 +80,8 @@ class Accounts:
             if (not endinclusive) and dt >= start and dt < end:
                 inperiod=True
 
-            if inperiod:
+            # Skip the whole close, including its balancing equity split.
+            if inperiod and not tx.GetIsClosingTxn():
                 splits.append(
                     {
                         "date": dt,
