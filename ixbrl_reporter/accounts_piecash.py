@@ -12,6 +12,7 @@
 import warnings
 
 import piecash
+from piecash.kvp import SlotInt
 import json
 import math
 from datetime import datetime
@@ -28,6 +29,13 @@ class Accounts:
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message="relationship '.*' will copy column")
             self.book = piecash.open_book(file, readonly=not rw)
+
+        # Load the few Close Book IDs once, not every transaction's slots.
+        self.closing_ids = {
+            guid for guid, in self.book.session.query(SlotInt.obj_guid).filter(
+                SlotInt._name == "book_closing", SlotInt.int64_val != 0
+            )
+        }
 
     def __del__(self):
         pass
@@ -67,7 +75,7 @@ class Accounts:
             if (not endinclusive) and dt >= start and dt < end:
                 inperiod = True
 
-            if inperiod:
+            if inperiod and tx.guid not in self.closing_ids:
                 amount = float(spl.quantity)
                 if target is not None and acct.commodity and acct.commodity != target:
                     # Find the latest price up to 'end' date

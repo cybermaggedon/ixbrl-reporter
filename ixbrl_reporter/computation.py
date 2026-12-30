@@ -164,9 +164,14 @@ class Line(Computable):
 
         metadata = Metadata.load(cfg, comps, context, data, gcfg)
 
-        return Line(
-            metadata, cfg.get("accounts"), cfg.get_bool("reverse-sign", False)
-        )
+        accounts = cfg.get("accounts")
+        if "optional-accounts" in cfg:
+            # Resolve once for all periods. Required paths still fail on lookup.
+            available = data.session.get_accounts()
+            for path in cfg.get("optional-accounts"):
+                if path in available and path not in accounts:
+                    accounts.append(path)
+        return Line(metadata, accounts, cfg.get_bool("reverse-sign", False))
 
     def compute(self, session, start, end, result):
 

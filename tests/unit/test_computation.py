@@ -15,6 +15,7 @@ from ixbrl_reporter.computation import (
     CMP_LESS, CMP_LESS_EQUAL, CMP_GREATER, CMP_GREATER_EQUAL,
     ZERO_IF_LESS, ZERO_IF_GREATER
 )
+from ixbrl_reporter.config import Config
 
 
 class TestHelperFunctions:
@@ -584,31 +585,24 @@ class TestLine:
     
     def test_line_load_basic(self):
         """Line.load should create Line from config"""
-        mock_cfg = Mock()
-        mock_cfg.get.side_effect = lambda key: {
-            "accounts": ["Assets:Bank"]
-        }[key]
-        mock_cfg.get_bool.return_value = False
+        cfg = Config.makevalue({"accounts": ["Assets:Bank"]})
         
         with patch.object(Metadata, 'load', return_value=self.mock_metadata) as mock_meta_load:
-            line = Line.load(mock_cfg, "comps", "context", "data", "gcfg")
+            line = Line.load(cfg, "comps", "context", "data", "gcfg")
         
-        mock_meta_load.assert_called_once_with(mock_cfg, "comps", "context", "data", "gcfg")
+        mock_meta_load.assert_called_once_with(cfg, "comps", "context", "data", "gcfg")
         assert line.metadata == self.mock_metadata
         assert line.accounts == ["Assets:Bank"]
-        assert line.reverse is False
+        assert not line.reverse
     
     def test_line_load_with_reverse_sign(self):
         """Line.load should handle reverse-sign flag"""
-        mock_cfg = Mock()
-        mock_cfg.get.return_value = ["Assets:Bank"]
-        mock_cfg.get_bool.return_value = True
+        cfg = Config.makevalue({"accounts": ["Assets:Bank"], "reverse-sign": True})
         
         with patch.object(Metadata, 'load', return_value=self.mock_metadata):
-            line = Line.load(mock_cfg, "comps", "context", "data", "gcfg")
+            line = Line.load(cfg, "comps", "context", "data", "gcfg")
         
-        mock_cfg.get_bool.assert_called_once_with("reverse-sign", False)
-        assert line.reverse is True
+        assert line.reverse
     
     def test_line_compute_at_end_period(self):
         """Line.compute should handle AT_END period correctly"""
